@@ -1,0 +1,59 @@
+# Text & Line-Ending Normalization
+* text=auto
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.sh text eol=lf
+
+# Unreal Engine Binary Assets (Git Native Binary - No LFS Required)
+*.uasset binary
+*.umap binary
+*.ubulk binary
+*.uexp binary
+*.uptnl binary
+*.pak binary
+*.ucas binary
+*.utoc binary
+
+# 3D Models & Scene Formats
+*.fbx binary
+*.glb binary
+*.gltf binary
+*.obj binary
+*.usd binary
+*.usda binary
+*.usdc binary
+*.usdz binary
+*.abc binary
+
+# Textures & Images
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.tga binary
+*.bmp binary
+*.psd binary
+*.exr binary
+*.hdr binary
+*.dds binary
+*.tif binary
+*.tiff binary
+*.ico binary
+
+# Audio & Video
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.flac binary
+*.mp4 binary
+*.mov binary
+*.avi binary
+*.webm binary
+*.bk2 binary
+
+# Fonts & Archives
+*.ttf binary
+*.otf binary
+*.ttc binary
+*.zip binary
+*.7z binary

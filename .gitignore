@@ -5,10 +5,12 @@
 /Intermediate/
 /Saved/
 /Saved_Verify/
+/FileOpenOrder/
 Plugins/*/Binaries/
 Plugins/*/Intermediate/
+Plugins/*/Saved/
 
-# Per-Developer Local Collections
+# Per-Developer Local Collections & Built Data
 /Content/Developers/
 
 # IDE & Solution Files
@@ -20,8 +22,16 @@ Plugins/*/Intermediate/
 .vsconfig
 *.suo
 *.user
+*.opensdf
+*.sdf
 *.VC.db
 *.VC.opendb
+
+# Crash Dumps & OS Metadata
+*.dmp
+Thumbs.db
+ehthumbs.db
+.DS_Store
 
 # Python Bytecode
 __pycache__/
