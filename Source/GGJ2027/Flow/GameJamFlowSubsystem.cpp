@@ -7,6 +7,7 @@
 #include "Core/JamSublevelInterface.h"
 #include "Audio/GameJamAudioSubsystem.h"
 #include "Settings/GameJamSettingsSubsystem.h"
+#include "Localization/GameJamLocalizationSubsystem.h"
 #include "UI/JamRootLayoutWidget.h"
 #include "UI/JamResultsWidgetBase.h"
 #include "CommonActivatableWidget.h"
@@ -84,9 +85,11 @@ namespace GameJamConsoleCommands
 			{
 				FJamMatchResult Result;
 				Result.bIsVictory = true;
-				Result.TitleText = NSLOCTEXT("GameJam", "DebugWinTitle", "STAGE CLEAR");
-				Result.SubtitleText = NSLOCTEXT("GameJam", "DebugWinSub", "Starter Flow Verification");
-				Result.SummaryStats.Add(TEXT("Outcome"), TEXT("Victory"));
+				Result.TitleText = UGameJamLocalizationSubsystem::GetJamText(TEXT("Results.Victory"), TEXT("STAGE CLEAR"));
+				Result.SubtitleText = UGameJamLocalizationSubsystem::GetJamText(TEXT("Results.DebugWinSub"), TEXT("Starter Flow Verification"));
+				Result.SummaryStats.Add(
+					UGameJamLocalizationSubsystem::GetJamText(TEXT("Results.StatOutcome"), TEXT("Outcome")).ToString(),
+					UGameJamLocalizationSubsystem::GetJamText(TEXT("Results.OutcomeVictory"), TEXT("Victory")).ToString());
 				Flow->TriggerMatchResults(Result);
 			}
 		}));
@@ -100,9 +103,11 @@ namespace GameJamConsoleCommands
 			{
 				FJamMatchResult Result;
 				Result.bIsVictory = false;
-				Result.TitleText = NSLOCTEXT("GameJam", "DebugLoseTitle", "GAME OVER");
-				Result.SubtitleText = NSLOCTEXT("GameJam", "DebugLoseSub", "Try Again");
-				Result.SummaryStats.Add(TEXT("Outcome"), TEXT("Defeat"));
+				Result.TitleText = UGameJamLocalizationSubsystem::GetJamText(TEXT("Results.Defeat"), TEXT("GAME OVER"));
+				Result.SubtitleText = UGameJamLocalizationSubsystem::GetJamText(TEXT("Results.DebugLoseSub"), TEXT("Try Again"));
+				Result.SummaryStats.Add(
+					UGameJamLocalizationSubsystem::GetJamText(TEXT("Results.StatOutcome"), TEXT("Outcome")).ToString(),
+					UGameJamLocalizationSubsystem::GetJamText(TEXT("Results.OutcomeDefeat"), TEXT("Defeat")).ToString());
 				Flow->TriggerMatchResults(Result);
 			}
 		}));
@@ -111,6 +116,7 @@ namespace GameJamConsoleCommands
 void UGameJamFlowSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
+	Collection.InitializeDependency<UGameJamLocalizationSubsystem>();
 	Collection.InitializeDependency<UGameJamAudioSubsystem>();
 	Collection.InitializeDependency<UGameJamSettingsSubsystem>();
 	CurrentState = EJamFlowState::Boot;

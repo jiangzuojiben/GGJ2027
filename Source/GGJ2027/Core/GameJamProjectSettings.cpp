@@ -10,6 +10,9 @@
 #include "Sound/SoundClass.h"
 #include "Sound/SoundBase.h"
 #include "Engine/World.h"
+#include "Engine/Font.h"
+#include "Engine/DataTable.h"
+#include "Internationalization/StringTable.h"
 
 UGameJamProjectSettings::UGameJamProjectSettings()
 {
@@ -25,6 +28,15 @@ UGameJamProjectSettings::UGameJamProjectSettings()
 	ResultsScreenClass = TSoftClassPtr<UJamResultsWidgetBase>(FSoftClassPath(TEXT("/Game/Core/UI/Screens/WBP_ResultsScreen.WBP_ResultsScreen_C")));
 	SettingsScreenClass = TSoftClassPtr<UCommonActivatableWidget>(FSoftClassPath(TEXT("/Game/Core/UI/Screens/WBP_SettingsScreen.WBP_SettingsScreen_C")));
 	LoadingOverlayClass = TSoftClassPtr<UCommonActivatableWidget>(FSoftClassPath(TEXT("/Game/Core/UI/Screens/WBP_LoadingOverlay.WBP_LoadingOverlay_C")));
+
+	PrimaryUIFont = TSoftObjectPtr<UFont>(FSoftObjectPath(TEXT("/Game/Core/UI/Fonts/F_SmileySans.F_SmileySans")));
+	DefaultLanguageCode = TEXT("zh-Hans");
+	SupportedLanguages = {
+		{ TEXT("zh-Hans"), FText::FromString(TEXT("简体中文")) },
+		{ TEXT("en"),      FText::FromString(TEXT("English")) }
+	};
+	PrimaryUIStringTable = TSoftObjectPtr<UStringTable>(FSoftObjectPath(TEXT("/Game/Core/Localization/ST_JamUI.ST_JamUI")));
+	LocalizationDataTable = TSoftObjectPtr<UDataTable>(FSoftObjectPath(TEXT("/Game/Core/Localization/DT_JamTranslations.DT_JamTranslations")));
 
 	SystemInputMappingContext = TSoftObjectPtr<UInputMappingContext>(FSoftObjectPath(TEXT("/Game/Core/Input/IMC_System_Global.IMC_System_Global")));
 	PauseInputAction = TSoftObjectPtr<UInputAction>(FSoftObjectPath(TEXT("/Game/Core/Input/IA_System_Pause.IA_System_Pause")));

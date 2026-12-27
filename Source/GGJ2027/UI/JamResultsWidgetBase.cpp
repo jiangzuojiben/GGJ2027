@@ -1,11 +1,13 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "UI/JamResultsWidgetBase.h"
+#include "Localization/GameJamLocalizationSubsystem.h"
 #include "CommonTextBlock.h"
 #include "CommonButtonBase.h"
 #include "Components/PanelWidget.h"
 #include "Components/TextBlock.h"
 #include "Blueprint/WidgetTree.h"
+#include "Engine/Font.h"
 #include "Flow/GameJamFlowSubsystem.h"
 #include "Engine/GameInstance.h"
 
@@ -71,7 +73,12 @@ void UJamResultsWidgetBase::RefreshResultDisplay()
 			{
 				StatLine->SetText(FText::FromString(FString::Printf(TEXT("%s:  %s"), *Pair.Key, *Pair.Value)));
 				FSlateFontInfo FontInfo = StatLine->GetFont();
-				FontInfo.Size = 16;
+				if (UFont* PrimaryFont = UGameJamLocalizationSubsystem::GetPrimaryUIFont())
+				{
+					FontInfo.FontObject = PrimaryFont;
+					FontInfo.TypefaceFontName = NAME_None;
+				}
+				FontInfo.Size = 18;
 				StatLine->SetFont(FontInfo);
 				Box_StatsContainer->AddChild(StatLine);
 			}

@@ -30,6 +30,9 @@ public:
 	virtual TOptional<FUIInputConfig> GetDesiredInputConfig() const override;
 
 protected:
+	virtual void NativePreConstruct() override;
+	virtual void NativeConstruct() override;
+
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "GameJam|Input")
 	EJamWidgetInputMode InputConfig = EJamWidgetInputMode::Menu;
 

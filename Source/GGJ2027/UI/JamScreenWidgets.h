@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "UI/JamActivatableWidget.h"
+#include "Core/GameJamTypes.h"
 #include "JamScreenWidgets.generated.h"
 
 class UCommonButtonBase;
@@ -161,6 +162,12 @@ protected:
 	void HandleVSyncChanged(bool bIsChecked);
 
 	UFUNCTION()
+	void HandleLanguageChanged(FString SelectedItem, ESelectInfo::Type SelectionType);
+
+	UFUNCTION()
+	void HandleExternalLanguageUpdated(const FString& NewCultureCode);
+
+	UFUNCTION()
 	void HandleWindowModeChanged(FString SelectedItem, ESelectInfo::Type SelectionType);
 
 	UFUNCTION()
@@ -179,6 +186,10 @@ protected:
 	void HandleBackClicked();
 
 	void UpdateValueLabels();
+	void PopulateLocalizedComboOptions();
+
+	UPROPERTY(BlueprintReadOnly, meta = (BindWidgetOptional))
+	TObjectPtr<UComboBoxString> Combo_Language;
 
 	UPROPERTY(BlueprintReadOnly, meta = (BindWidgetOptional))
 	TObjectPtr<USlider> Slider_MasterVolume;
@@ -237,6 +248,7 @@ protected:
 private:
 	bool bUpdatingControls = false;
 	TArray<FIntPoint> CachedResolutions;
+	TArray<FJamLanguageOption> CachedLanguages;
 };
 
 /**

@@ -35,4 +35,7 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Controls")
 	bool bInvertYAxis = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Localization")
+	FString LanguageCode = TEXT("zh-Hans");
 };

@@ -3,6 +3,7 @@
 #include "UI/JamScreenWidgets.h"
 #include "Flow/GameJamFlowSubsystem.h"
 #include "Settings/GameJamSettingsSubsystem.h"
+#include "Localization/GameJamLocalizationSubsystem.h"
 #include "CommonButtonBase.h"
 #include "Components/NamedSlot.h"
 #include "Components/Slider.h"
@@ -268,27 +269,29 @@ void UJamSettingsWidgetBase::NativeOnInitialized()
 	{
 		Check_VSync->OnCheckStateChanged.AddDynamic(this, &UJamSettingsWidgetBase::HandleVSyncChanged);
 	}
+	if (Combo_Language)
+	{
+		Combo_Language->OnSelectionChanged.AddDynamic(this, &UJamSettingsWidgetBase::HandleLanguageChanged);
+	}
 	if (Combo_WindowMode)
 	{
-		Combo_WindowMode->ClearOptions();
-		Combo_WindowMode->AddOption(TEXT("Fullscreen"));
-		Combo_WindowMode->AddOption(TEXT("Windowed Fullscreen"));
-		Combo_WindowMode->AddOption(TEXT("Windowed"));
 		Combo_WindowMode->OnSelectionChanged.AddDynamic(this, &UJamSettingsWidgetBase::HandleWindowModeChanged);
 	}
 	if (Combo_Quality)
 	{
-		Combo_Quality->ClearOptions();
-		Combo_Quality->AddOption(TEXT("Low"));
-		Combo_Quality->AddOption(TEXT("Medium"));
-		Combo_Quality->AddOption(TEXT("High"));
-		Combo_Quality->AddOption(TEXT("Epic"));
-		Combo_Quality->AddOption(TEXT("Cinematic"));
 		Combo_Quality->OnSelectionChanged.AddDynamic(this, &UJamSettingsWidgetBase::HandleQualityChanged);
 	}
 	if (Combo_Resolution)
 	{
 		Combo_Resolution->OnSelectionChanged.AddDynamic(this, &UJamSettingsWidgetBase::HandleResolutionChanged);
+	}
+
+	if (UGameInstance* GI = GetGameInstance())
+	{
+		if (UGameJamLocalizationSubsystem* LocSub = GI->GetSubsystem<UGameJamLocalizationSubsystem>())
+		{
+			LocSub->OnLanguageChanged.AddDynamic(this, &UJamSettingsWidgetBase::HandleExternalLanguageUpdated);
+		}
 	}
 
 	if (Btn_Apply)
@@ -330,6 +333,26 @@ bool UJamSettingsWidgetBase::NativeOnHandleBackAction()
 	return true;
 }
 
+void UJamSettingsWidgetBase::PopulateLocalizedComboOptions()
+{
+	if (Combo_WindowMode)
+	{
+		Combo_WindowMode->ClearOptions();
+		Combo_WindowMode->AddOption(UGameJamLocalizationSubsystem::GetJamText(TEXT("Settings.Window.Fullscreen"), TEXT("Fullscreen")).ToString());
+		Combo_WindowMode->AddOption(UGameJamLocalizationSubsystem::GetJamText(TEXT("Settings.Window.Borderless"), TEXT("Windowed Fullscreen")).ToString());
+		Combo_WindowMode->AddOption(UGameJamLocalizationSubsystem::GetJamText(TEXT("Settings.Window.Windowed"), TEXT("Windowed")).ToString());
+	}
+	if (Combo_Quality)
+	{
+		Combo_Quality->ClearOptions();
+		Combo_Quality->AddOption(UGameJamLocalizationSubsystem::GetJamText(TEXT("Settings.Quality.Low"), TEXT("Low")).ToString());
+		Combo_Quality->AddOption(UGameJamLocalizationSubsystem::GetJamText(TEXT("Settings.Quality.Medium"), TEXT("Medium")).ToString());
+		Combo_Quality->AddOption(UGameJamLocalizationSubsystem::GetJamText(TEXT("Settings.Quality.High"), TEXT("High")).ToString());
+		Combo_Quality->AddOption(UGameJamLocalizationSubsystem::GetJamText(TEXT("Settings.Quality.Epic"), TEXT("Epic")).ToString());
+		Combo_Quality->AddOption(UGameJamLocalizationSubsystem::GetJamText(TEXT("Settings.Quality.Cinematic"), TEXT("Cinematic")).ToString());
+	}
+}
+
 void UJamSettingsWidgetBase::RefreshControlsFromSubsystem()
 {
 	UGameJamSettingsSubsystem* SettingsSub = GetGameInstance() ? GetGameInstance()->GetSubsystem<UGameJamSettingsSubsystem>() : nullptr;
@@ -339,6 +362,33 @@ void UJamSettingsWidgetBase::RefreshControlsFromSubsystem()
 	}
 
 	TGuardValue<bool> UpdateGuard(bUpdatingControls, true);
+
+	PopulateLocalizedComboOptions();
+
+	if (Combo_Language)
+	{
+		Combo_Language->ClearOptions();
+		CachedLanguages.Reset();
+		if (UGameJamLocalizationSubsystem* LocSub = GetGameInstance()->GetSubsystem<UGameJamLocalizationSubsystem>())
+		{
+			CachedLanguages = LocSub->GetSupportedLanguages();
+		}
+		const FString CurrentLang = SettingsSub->GetLanguageCode();
+		int32 ActiveLangIdx = 0;
+		for (int32 Idx = 0; Idx < CachedLanguages.Num(); ++Idx)
+		{
+			Combo_Language->AddOption(CachedLanguages[Idx].DisplayName.ToString());
+			if (CurrentLang.StartsWith(CachedLanguages[Idx].CultureCode, ESearchCase::IgnoreCase)
+				|| CachedLanguages[Idx].CultureCode.StartsWith(CurrentLang, ESearchCase::IgnoreCase))
+			{
+				ActiveLangIdx = Idx;
+			}
+		}
+		if (CachedLanguages.Num() > 0)
+		{
+			Combo_Language->SetSelectedIndex(ActiveLangIdx);
+		}
+	}
 
 	if (Slider_MasterVolume)
 	{
@@ -510,22 +560,45 @@ void UJamSettingsWidgetBase::HandleVSyncChanged(bool bIsChecked)
 	}
 }
 
+void UJamSettingsWidgetBase::HandleLanguageChanged(FString SelectedItem, ESelectInfo::Type SelectionType)
+{
+	if (bUpdatingControls || !Combo_Language) return;
+	const int32 SelectedIdx = Combo_Language->GetSelectedIndex();
+	if (CachedLanguages.IsValidIndex(SelectedIdx))
+	{
+		if (UGameJamSettingsSubsystem* SettingsSub = GetGameInstance() ? GetGameInstance()->GetSubsystem<UGameJamSettingsSubsystem>() : nullptr)
+		{
+			SettingsSub->SetLanguageCode(CachedLanguages[SelectedIdx].CultureCode, true);
+		}
+	}
+}
+
+void UJamSettingsWidgetBase::HandleExternalLanguageUpdated(const FString& NewCultureCode)
+{
+	if (!IsActivated())
+	{
+		return;
+	}
+	RefreshControlsFromSubsystem();
+}
+
 void UJamSettingsWidgetBase::HandleWindowModeChanged(FString SelectedItem, ESelectInfo::Type SelectionType)
 {
-	if (bUpdatingControls) return;
+	if (bUpdatingControls || !Combo_WindowMode) return;
 	if (UGameJamSettingsSubsystem* SettingsSub = GetGameInstance() ? GetGameInstance()->GetSubsystem<UGameJamSettingsSubsystem>() : nullptr)
 	{
-		if (SelectedItem == TEXT("Fullscreen"))
+		switch (Combo_WindowMode->GetSelectedIndex())
 		{
+		case 0:
 			SettingsSub->SetWindowMode(EWindowMode::Fullscreen);
-		}
-		else if (SelectedItem == TEXT("Windowed Fullscreen"))
-		{
+			break;
+		case 1:
 			SettingsSub->SetWindowMode(EWindowMode::WindowedFullscreen);
-		}
-		else
-		{
+			break;
+		case 2:
+		default:
 			SettingsSub->SetWindowMode(EWindowMode::Windowed);
+			break;
 		}
 	}
 }

@@ -30,16 +30,22 @@ public:
 
 protected:
 	virtual void NativePreConstruct() override;
+	virtual void NativeConstruct() override;
 	virtual void NativeOnHovered() override;
 	virtual void NativeOnUnhovered() override;
 	virtual void NativeOnClicked() override;
 	virtual void NativeOnAddedToFocusPath(const FFocusEvent& InFocusEvent) override;
 	virtual void NativeOnRemovedFromFocusPath(const FFocusEvent& InFocusEvent) override;
 
+	void RefreshLabelText();
 	void RefreshVisualState();
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GameJam|Button", meta = (ExposeOnSpawn = true))
 	FText ButtonText;
+
+	/** Optional ST_JamUI / JamUI localization key (e.g. "Menu.Start"); when set, overrides ButtonText dynamically across language switches. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GameJam|Button", meta = (ExposeOnSpawn = true))
+	FString TextLocalizationKey;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GameJam|Button")
 	EJamUISoundType ClickSoundType = EJamUISoundType::Confirm;

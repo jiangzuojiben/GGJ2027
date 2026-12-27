@@ -60,3 +60,16 @@ struct GGJ2027_API FJamMatchResult
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GameJam|Results")
 	TMap<FString, FString> SummaryStats;
 };
+
+USTRUCT(BlueprintType)
+struct GGJ2027_API FJamLanguageOption
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GameJam|Localization")
+	FString CultureCode = TEXT("zh-Hans");
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GameJam|Localization")
+	FText DisplayName = FText::FromString(TEXT("简体中文"));
+};
+

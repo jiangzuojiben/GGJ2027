@@ -1,0 +1,45 @@
+﻿---,Namespace,En,ZhHans
+Menu.Title,ST_JamUI,GGJ 2027,GGJ 2027
+Menu.Subtitle,ST_JamUI,GAME JAM STARTER,通用 GAME JAM 启动模板
+Menu.Start,ST_JamUI,START GAME,开始游戏
+Menu.Settings,ST_JamUI,SETTINGS,游戏设置
+Menu.Quit,ST_JamUI,QUIT GAME,退出游戏
+HUD.PauseHint,ST_JamUI,[ESC] Pause,[ESC] 暂停
+Pause.Title,ST_JamUI,PAUSED,游戏暂停
+Pause.Resume,ST_JamUI,RESUME,继续游戏
+Pause.Restart,ST_JamUI,RESTART LEVEL,重新开始
+Pause.Settings,ST_JamUI,SETTINGS,游戏设置
+Pause.MainMenu,ST_JamUI,MAIN MENU,返回主菜单
+Results.Victory,ST_JamUI,STAGE CLEAR,顺利通关
+Results.Defeat,ST_JamUI,GAME OVER,挑战失败
+Results.DebugWinSub,ST_JamUI,Starter Flow Verification,通用流程验收通过
+Results.DebugLoseSub,ST_JamUI,Try Again,再接再厉
+Results.StatOutcome,ST_JamUI,Outcome,本局结果
+Results.OutcomeVictory,ST_JamUI,Victory,胜利
+Results.OutcomeDefeat,ST_JamUI,Defeat,失败
+Results.PlayAgain,ST_JamUI,PLAY AGAIN,再来一局
+Results.MainMenu,ST_JamUI,MAIN MENU,返回主菜单
+Settings.Title,ST_JamUI,SETTINGS,游戏设置
+Settings.Language,ST_JamUI,Language,语言 / Language
+Settings.MasterVolume,ST_JamUI,Master Volume,主音量
+Settings.MusicVolume,ST_JamUI,Music Volume,音乐音量
+Settings.SFXVolume,ST_JamUI,SFX Volume,音效音量
+Settings.UIVolume,ST_JamUI,UI Volume,界面音量
+Settings.MouseSensitivity,ST_JamUI,Mouse Sensitivity,鼠标灵敏度
+Settings.InvertY,ST_JamUI,Invert Y-Axis,反转 Y 轴
+Settings.WindowMode,ST_JamUI,Window Mode,窗口模式
+Settings.Resolution,ST_JamUI,Resolution,屏幕分辨率
+Settings.Quality,ST_JamUI,Graphics Preset,画质预设
+Settings.VSync,ST_JamUI,VSync,垂直同步
+Settings.Apply,ST_JamUI,APPLY,应用设置
+Settings.Reset,ST_JamUI,RESET,恢复默认
+Settings.Back,ST_JamUI,BACK,返回
+Settings.Window.Fullscreen,ST_JamUI,Fullscreen,全屏
+Settings.Window.Borderless,ST_JamUI,Windowed Fullscreen,无边框全屏
+Settings.Window.Windowed,ST_JamUI,Windowed,窗口化
+Settings.Quality.Low,ST_JamUI,Low,低
+Settings.Quality.Medium,ST_JamUI,Medium,中
+Settings.Quality.High,ST_JamUI,High,高
+Settings.Quality.Epic,ST_JamUI,Epic,史诗
+Settings.Quality.Cinematic,ST_JamUI,Cinematic,影视级
+Loading.Status,ST_JamUI,LOADING...,加载中...

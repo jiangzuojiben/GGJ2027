@@ -16,6 +16,9 @@ class UInputAction;
 class USoundMix;
 class USoundClass;
 class USoundBase;
+class UFont;
+class UStringTable;
+class UDataTable;
 
 /**
  * Central gameplay-agnostic configuration for the Game Jam Starter template.
@@ -68,6 +71,21 @@ public:
 
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "UI")
 	TSoftClassPtr<UCommonActivatableWidget> LoadingOverlayClass;
+
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "UI|Typography")
+	TSoftObjectPtr<UFont> PrimaryUIFont;
+
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Localization")
+	FString DefaultLanguageCode = TEXT("zh-Hans");
+
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Localization")
+	TArray<FJamLanguageOption> SupportedLanguages;
+
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Localization")
+	TSoftObjectPtr<UStringTable> PrimaryUIStringTable;
+
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Localization")
+	TSoftObjectPtr<UDataTable> LocalizationDataTable;
 
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Input")
 	TSoftObjectPtr<UInputMappingContext> SystemInputMappingContext;

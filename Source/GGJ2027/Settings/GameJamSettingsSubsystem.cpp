@@ -3,6 +3,8 @@
 #include "Settings/GameJamSettingsSubsystem.h"
 #include "Settings/JamSettingsSaveGame.h"
 #include "Audio/GameJamAudioSubsystem.h"
+#include "Localization/GameJamLocalizationSubsystem.h"
+#include "Core/GameJamProjectSettings.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Engine/GameInstance.h"
@@ -11,6 +13,7 @@ void UGameJamSettingsSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
 	Collection.InitializeDependency<UGameJamAudioSubsystem>();
+	Collection.InitializeDependency<UGameJamLocalizationSubsystem>();
 	ActiveSlotName = UJamSettingsSaveGame::DefaultSlotName;
 	LoadSettings();
 }
@@ -33,9 +36,20 @@ void UGameJamSettingsSubsystem::LoadSettings(const FString& SlotOverride)
 	if (!ActiveSave)
 	{
 		ActiveSave = Cast<UJamSettingsSaveGame>(UGameplayStatics::CreateSaveGameObject(UJamSettingsSaveGame::StaticClass()));
+		if (ActiveSave)
+		{
+			if (const UGameJamProjectSettings* ProjSettings = UGameJamProjectSettings::Get())
+			{
+				if (!ProjSettings->DefaultLanguageCode.IsEmpty())
+				{
+					ActiveSave->LanguageCode = ProjSettings->DefaultLanguageCode;
+				}
+			}
+		}
 	}
 
 	ApplyAudioSettingsToWorld();
+	ApplyLanguageSettings();
 	OnSettingsChanged.Broadcast();
 }
 
@@ -56,7 +70,18 @@ bool UGameJamSettingsSubsystem::SaveSettings(const FString& SlotOverride)
 void UGameJamSettingsSubsystem::ResetToDefaults(bool bSaveImmediately)
 {
 	ActiveSave = Cast<UJamSettingsSaveGame>(UGameplayStatics::CreateSaveGameObject(UJamSettingsSaveGame::StaticClass()));
+	if (ActiveSave)
+	{
+		if (const UGameJamProjectSettings* ProjSettings = UGameJamProjectSettings::Get())
+		{
+			if (!ProjSettings->DefaultLanguageCode.IsEmpty())
+			{
+				ActiveSave->LanguageCode = ProjSettings->DefaultLanguageCode;
+			}
+		}
+	}
 	ApplyAudioSettingsToWorld();
+	ApplyLanguageSettings();
 	if (bSaveImmediately)
 	{
 		SaveSettings();
@@ -255,5 +280,50 @@ void UGameJamSettingsSubsystem::ApplyVideoSettings()
 	{
 		UserSettings->ApplySettings(false);
 		UserSettings->SaveSettings();
+	}
+}
+
+void UGameJamSettingsSubsystem::SetLanguageCode(const FString& NewCultureCode, bool bApplyImmediately)
+{
+	if (!ActiveSave)
+	{
+		ActiveSave = Cast<UJamSettingsSaveGame>(UGameplayStatics::CreateSaveGameObject(UJamSettingsSaveGame::StaticClass()));
+	}
+	if (ActiveSave && !NewCultureCode.IsEmpty())
+	{
+		ActiveSave->LanguageCode = NewCultureCode;
+	}
+	if (bApplyImmediately)
+	{
+		ApplyLanguageSettings();
+	}
+	OnSettingsChanged.Broadcast();
+}
+
+FString UGameJamSettingsSubsystem::GetLanguageCode() const
+{
+	if (ActiveSave && !ActiveSave->LanguageCode.IsEmpty())
+	{
+		return ActiveSave->LanguageCode;
+	}
+	if (const UGameJamProjectSettings* ProjSettings = UGameJamProjectSettings::Get())
+	{
+		if (!ProjSettings->DefaultLanguageCode.IsEmpty())
+		{
+			return ProjSettings->DefaultLanguageCode;
+		}
+	}
+	return TEXT("zh-Hans");
+}
+
+void UGameJamSettingsSubsystem::ApplyLanguageSettings()
+{
+	if (!GetGameInstance())
+	{
+		return;
+	}
+	if (UGameJamLocalizationSubsystem* LocSub = GetGameInstance()->GetSubsystem<UGameJamLocalizationSubsystem>())
+	{
+		LocSub->SetLanguage(GetLanguageCode());
 	}
 }

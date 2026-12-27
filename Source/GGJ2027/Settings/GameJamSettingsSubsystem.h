@@ -83,6 +83,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "GameJam|Settings|Video")
 	void ApplyVideoSettings();
 
+	UFUNCTION(BlueprintCallable, Category = "GameJam|Settings|Localization")
+	void SetLanguageCode(const FString& NewCultureCode, bool bApplyImmediately = true);
+
+	UFUNCTION(BlueprintPure, Category = "GameJam|Settings|Localization")
+	FString GetLanguageCode() const;
+
+	UFUNCTION(BlueprintCallable, Category = "GameJam|Settings|Localization")
+	void ApplyLanguageSettings();
+
 	UPROPERTY(BlueprintAssignable, Category = "GameJam|Settings")
 	FOnJamSettingsChanged OnSettingsChanged;
 

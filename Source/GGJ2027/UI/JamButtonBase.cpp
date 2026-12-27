@@ -2,6 +2,7 @@
 
 #include "UI/JamButtonBase.h"
 #include "Audio/GameJamAudioSubsystem.h"
+#include "Localization/GameJamLocalizationSubsystem.h"
 #include "Components/TextBlock.h"
 #include "Components/Border.h"
 #include "Engine/GameInstance.h"
@@ -13,7 +14,21 @@ UJamButtonBase::UJamButtonBase()
 void UJamButtonBase::SetButtonText(const FText& InText)
 {
 	ButtonText = InText;
-	if (LabelText)
+	RefreshLabelText();
+}
+
+void UJamButtonBase::RefreshLabelText()
+{
+	if (!LabelText)
+	{
+		return;
+	}
+
+	if (!TextLocalizationKey.IsEmpty())
+	{
+		LabelText->SetText(UGameJamLocalizationSubsystem::GetJamText(TextLocalizationKey, ButtonText.ToString()));
+	}
+	else if (!ButtonText.IsEmpty())
 	{
 		LabelText->SetText(ButtonText);
 	}
@@ -22,12 +37,16 @@ void UJamButtonBase::SetButtonText(const FText& InText)
 void UJamButtonBase::NativePreConstruct()
 {
 	Super::NativePreConstruct();
-
-	if (LabelText && !ButtonText.IsEmpty())
-	{
-		LabelText->SetText(ButtonText);
-	}
+	UGameJamLocalizationSubsystem::ApplyPrimaryFontToWidgetTree(this);
+	RefreshLabelText();
 	RefreshVisualState();
+}
+
+void UJamButtonBase::NativeConstruct()
+{
+	Super::NativeConstruct();
+	UGameJamLocalizationSubsystem::ApplyPrimaryFontToWidgetTree(this);
+	RefreshLabelText();
 }
 
 void UJamButtonBase::NativeOnHovered()

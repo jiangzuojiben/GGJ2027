@@ -1,11 +1,24 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "UI/JamActivatableWidget.h"
+#include "Localization/GameJamLocalizationSubsystem.h"
 #include "CommonInputModeTypes.h"
 
 UJamActivatableWidget::UJamActivatableWidget(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
 {
+}
+
+void UJamActivatableWidget::NativePreConstruct()
+{
+	Super::NativePreConstruct();
+	UGameJamLocalizationSubsystem::ApplyPrimaryFontToWidgetTree(this);
+}
+
+void UJamActivatableWidget::NativeConstruct()
+{
+	Super::NativeConstruct();
+	UGameJamLocalizationSubsystem::ApplyPrimaryFontToWidgetTree(this);
 }
 
 TOptional<FUIInputConfig> UJamActivatableWidget::GetDesiredInputConfig() const

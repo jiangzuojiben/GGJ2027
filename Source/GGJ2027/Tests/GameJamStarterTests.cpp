@@ -7,6 +7,7 @@
 #include "Flow/GameJamFlowSubsystem.h"
 #include "Settings/GameJamSettingsSubsystem.h"
 #include "Settings/JamSettingsSaveGame.h"
+#include "Localization/GameJamLocalizationSubsystem.h"
 #include "Kismet/GameplayStatics.h"
 #include "Engine/GameInstance.h"
 
@@ -100,6 +101,52 @@ bool FGameJamFlowStateMachineTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("UI.Layer.Menu registered"), FGameplayTag(GameJamTags::TAG_UI_Layer_Menu).IsValid());
 	TestTrue(TEXT("UI.Layer.Modal registered"), FGameplayTag(GameJamTags::TAG_UI_Layer_Modal).IsValid());
 
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FGameJamLocalizationSwitchTest,
+	"GGJ2027.Starter.LocalizationSwitch",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FGameJamLocalizationSwitchTest::RunTest(const FString& Parameters)
+{
+	const FString TestSlot = TEXT("JamLocalization_AutomationTest");
+	UGameplayStatics::DeleteGameInSlot(TestSlot, UJamSettingsSaveGame::DefaultUserIndex);
+
+	UGameInstance* TempGI = NewObject<UGameInstance>();
+	TempGI->Init();
+
+	UGameJamLocalizationSubsystem* LocSub = TempGI->GetSubsystem<UGameJamLocalizationSubsystem>();
+	UGameJamSettingsSubsystem* SettingsSub = TempGI->GetSubsystem<UGameJamSettingsSubsystem>();
+	TestNotNull(TEXT("LocalizationSubsystem initialized"), LocSub);
+	TestNotNull(TEXT("SettingsSubsystem initialized"), SettingsSub);
+	if (!LocSub || !SettingsSub)
+	{
+		TempGI->Shutdown();
+		return false;
+	}
+
+	// Switch to English and verify FText resolves English string
+	LocSub->SetLanguage(TEXT("en"));
+	TestEqual(TEXT("English Menu.Start"), UGameJamLocalizationSubsystem::GetJamText(TEXT("Menu.Start")).ToString(), FString(TEXT("START GAME")));
+	TestEqual(TEXT("English Settings.Title"), UGameJamLocalizationSubsystem::GetJamText(TEXT("Settings.Title")).ToString(), FString(TEXT("SETTINGS")));
+
+	// Switch to Simplified Chinese and verify FText resolves Chinese string dynamically
+	SettingsSub->SetLanguageCode(TEXT("zh-Hans"), true);
+	SettingsSub->SaveSettings(TestSlot);
+	TestEqual(TEXT("Chinese Menu.Start"), UGameJamLocalizationSubsystem::GetJamText(TEXT("Menu.Start")).ToString(), FString(TEXT("开始游戏")));
+	TestEqual(TEXT("Chinese Settings.Title"), UGameJamLocalizationSubsystem::GetJamText(TEXT("Settings.Title")).ToString(), FString(TEXT("游戏设置")));
+
+	// Verify SaveGame language persistence round-trip
+	SettingsSub->SetLanguageCode(TEXT("en"), true);
+	TestEqual(TEXT("Switched back to en"), UGameJamLocalizationSubsystem::GetJamText(TEXT("Menu.Start")).ToString(), FString(TEXT("START GAME")));
+	SettingsSub->LoadSettings(TestSlot);
+	TestEqual(TEXT("Reloaded zh-Hans from SaveGame"), SettingsSub->GetLanguageCode(), FString(TEXT("zh-Hans")));
+	TestEqual(TEXT("Reloaded Chinese text active"), UGameJamLocalizationSubsystem::GetJamText(TEXT("Menu.Start")).ToString(), FString(TEXT("开始游戏")));
+
+	TempGI->Shutdown();
+	UGameplayStatics::DeleteGameInSlot(TestSlot, UJamSettingsSaveGame::DefaultUserIndex);
 	return true;
 }
 
