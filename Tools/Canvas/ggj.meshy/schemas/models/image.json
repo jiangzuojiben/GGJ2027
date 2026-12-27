@@ -1,0 +1,9 @@
+{
+  "kind": "model",
+  "id": "ggj.meshy.image",
+  "displayName": "Meshy Direct · Image to 3D",
+  "category": "mesh-generator",
+  "capabilities": [
+    "img2mesh"
+  ]
+}

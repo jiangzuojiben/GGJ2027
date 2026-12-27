@@ -1,0 +1,38 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.9",
+	"Category": "",
+	"Description": "",
+	"Modules": [
+		{
+			"Name": "GGJ2027",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "CommonUI", "Enabled": true },
+		{ "Name": "ModelContextProtocol", "Enabled": true, "TargetAllowList": ["Editor"] },
+		{ "Name": "AllToolsets", "Enabled": true, "TargetAllowList": ["Editor"] },
+		{ "Name": "AIAssistant", "Enabled": true, "TargetAllowList": ["Editor"] },
+		{ "Name": "PCGToolset", "Enabled": true, "TargetAllowList": ["Editor"] },
+		{ "Name": "PythonScriptPlugin", "Enabled": true, "TargetAllowList": ["Editor"] },
+		{ "Name": "UnrealCanvasBridge", "Enabled": true, "TargetAllowList": ["Editor"] },
+		{ "Name": "LiveDebugView", "Enabled": true, "TargetAllowList": ["Editor"] },
+		{ "Name": "LiveDebugViewMcp", "Enabled": true, "TargetAllowList": ["Editor"] },
+		{ "Name": "AgentLook", "Enabled": true, "TargetAllowList": ["Editor"] },
+		{ "Name": "GeometryToolset", "Enabled": true, "TargetAllowList": ["Editor"] },
+		{ "Name": "KnowledgeBase", "Enabled": true, "TargetAllowList": ["Editor"] },
+		{ "Name": "KnowledgeBaseToolset", "Enabled": true, "TargetAllowList": ["Editor"] },
+		{ "Name": "PCGPrimitives", "Enabled": true, "TargetAllowList": ["Editor"] },
+		{ "Name": "MetaHumanGenerator", "Enabled": true, "TargetAllowList": ["Editor"] },
+		{ "Name": "Fab", "Enabled": true, "TargetAllowList": ["Editor"] },
+		{
+			"Name": "ModelingToolsEditorMode",
+			"Enabled": true,
+			"TargetAllowList": [
+				"Editor"
+			]
+		}
+	]
+}

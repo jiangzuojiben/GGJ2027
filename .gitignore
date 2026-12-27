@@ -1,0 +1,28 @@
+# Unreal Engine 5 Generated & Cache Directories
+/Binaries/
+/Build/
+/DerivedDataCache/
+/Intermediate/
+/Saved/
+/Saved_Verify/
+Plugins/*/Binaries/
+Plugins/*/Intermediate/
+
+# Per-Developer Local Collections
+/Content/Developers/
+
+# IDE & Solution Files
+/.vs/
+/.vscode/
+/.idea/
+*.sln
+*.slnx
+.vsconfig
+*.suo
+*.user
+*.VC.db
+*.VC.opendb
+
+# Python Bytecode
+__pycache__/
+*.py[cod]

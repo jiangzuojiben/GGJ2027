@@ -1,0 +1,64 @@
+{
+  "kind": "service",
+  "id": "ggj.meshy.image-3d",
+  "modelId": "ggj.meshy.image",
+  "label": "Meshy Direct · Image to 3D",
+  "category": "mesh-generator",
+  "capabilities": [
+    "img2mesh"
+  ],
+  "auth": "ggj.meshy.key",
+  "provider": "ggj.meshy.cloud",
+  "meshMetadata": {
+    "multiview": false,
+    "segmentation": false,
+    "imageInput": true
+  },
+  "imageSlots": [
+    {
+      "key": "image",
+      "label": "Image",
+      "semantic": "source_image",
+      "required": true
+    }
+  ],
+  "minImageSlots": 1,
+  "maxImageSlots": 1,
+  "params": [],
+  "pins": [],
+  "mediaRequirements": {
+    "image": "data-url"
+  },
+  "outputMediaRequirements": {
+    "mesh": "provider-url:ggj-meshy"
+  },
+  "transport": {
+    "kind": "rest-poll",
+    "submit": {
+      "url": "https://api.meshy.ai/openapi/v2/image-to-3d",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "image_url": "{{inputs.image}}",
+        "ai_model": "meshy-7.5",
+        "should_texture": false
+      }
+    },
+    "poll": {
+      "url": "https://api.meshy.ai/openapi/v2/tasks/{{submit.id}}",
+      "intervalMs": 5000,
+      "timeoutMs": 1800000,
+      "terminalSuccess": "status == 'SUCCEEDED'",
+      "terminalFailure": "status in ['FAILED', 'CANCELED']",
+      "failureMessageFrom": "task_error.message",
+      "progressFrom": "progress",
+      "progressMax": 100
+    },
+    "outputs": {
+      "mesh": "output.model_urls.glb"
+    }
+  },
+  "version": 1
+}

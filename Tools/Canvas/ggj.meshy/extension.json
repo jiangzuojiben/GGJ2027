@@ -1,0 +1,8 @@
+{
+  "manifestVersion": 1,
+  "id": "ggj.meshy",
+  "name": "Meshy Direct",
+  "version": "1.0.0",
+  "unrealcanvas": ">=1.4.0",
+  "description": "Direct Meshy API v2 access for text and single-image mesh generation in GGJ2027. Generates untextured GLB geometry."
+}

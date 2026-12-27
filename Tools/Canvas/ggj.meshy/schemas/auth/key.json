@@ -1,0 +1,12 @@
+{
+  "kind": "auth",
+  "id": "ggj.meshy.key",
+  "scheme": "bearer",
+  "credentialKey": "ggj.meshy.api-key",
+  "label": "Meshy Direct API Key",
+  "probe": {
+    "url": "https://api.meshy.ai/openapi/v2/balance",
+    "method": "GET",
+    "creditsPath": "balance"
+  }
+}

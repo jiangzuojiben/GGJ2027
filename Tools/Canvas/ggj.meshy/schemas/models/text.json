@@ -1,0 +1,9 @@
+{
+  "kind": "model",
+  "id": "ggj.meshy.text",
+  "displayName": "Meshy Direct · Text to 3D",
+  "category": "mesh-generator",
+  "capabilities": [
+    "txt2mesh"
+  ]
+}

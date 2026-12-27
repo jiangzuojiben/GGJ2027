@@ -1,0 +1,14 @@
+{
+  "kind": "media-out",
+  "id": "ggj.meshy.glb",
+  "auth": "none",
+  "consumes": "provider-url:ggj-meshy",
+  "produces": "mesh",
+  "transport": {
+    "kind": "url-and-fetch",
+    "download": {
+      "signedUrl": true
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,8 @@
+{
+  "kind": "provider",
+  "id": "ggj.meshy.cloud",
+  "displayName": "Meshy Direct",
+  "defaultAuth": "ggj.meshy.key",
+  "credentialSetupUrl": "https://www.meshy.ai/settings/api",
+  "credentialSetupHint": "Enter a Meshy API key. Generation consumes Meshy credits."
+}

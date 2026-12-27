@@ -1,0 +1,53 @@
+{
+  "kind": "service",
+  "id": "ggj.meshy.text-3d",
+  "modelId": "ggj.meshy.text",
+  "label": "Meshy Direct · Text to 3D",
+  "category": "mesh-generator",
+  "capabilities": [
+    "txt2mesh"
+  ],
+  "auth": "ggj.meshy.key",
+  "provider": "ggj.meshy.cloud",
+  "meshMetadata": {
+    "multiview": false,
+    "segmentation": false,
+    "imageInput": false
+  },
+  "imageSlots": [],
+  "params": [],
+  "pins": [],
+  "mediaRequirements": {},
+  "outputMediaRequirements": {
+    "mesh": "provider-url:ggj-meshy"
+  },
+  "transport": {
+    "kind": "rest-poll",
+    "submit": {
+      "url": "https://api.meshy.ai/openapi/v2/text-to-3d",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "prompt": "{{params.prompt}}",
+        "ai_model": "meshy-7.5",
+        "should_texture": false
+      }
+    },
+    "poll": {
+      "url": "https://api.meshy.ai/openapi/v2/tasks/{{submit.id}}",
+      "intervalMs": 5000,
+      "timeoutMs": 1800000,
+      "terminalSuccess": "status == 'SUCCEEDED'",
+      "terminalFailure": "status in ['FAILED', 'CANCELED']",
+      "failureMessageFrom": "task_error.message",
+      "progressFrom": "progress",
+      "progressMax": 100
+    },
+    "outputs": {
+      "mesh": "output.model_urls.glb"
+    }
+  },
+  "version": 1
+}
