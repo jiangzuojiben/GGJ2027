@@ -141,7 +141,10 @@ def check(c, report):
     result(PYTHON, "read_me")
     result(PYTHON, "search_symbols", pattern="get_project_file_path")
     result(PYTHON, "get_symbol", name="Paths.get_project_file_path")
-    project = result(PYTHON, "execute_python", script={"content": "unreal.Paths.get_project_file_path()"})
+    result(PYTHON, "get_symbol", name="Paths.convert_relative_path_to_full")
+    project = result(PYTHON, "execute_python", script={
+        "content": "unreal.Paths.convert_relative_path_to_full(unreal.Paths.get_project_file_path())"
+    })
     require(Path(project).resolve() == ROOT / "GGJ2027.uproject", "Python project mismatch")
     report["python_project"] = project
     report["pcg_native_nodes"] = len(result("PCGToolset.PCGToolset", "ListNativeNodes"))

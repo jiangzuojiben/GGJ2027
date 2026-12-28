@@ -6,7 +6,8 @@
   "hold_frames": 2,
   "start_delay_s": 0.2,
   "views": [
-    { "name": "GGJ_Entry", "loc": [-600, -250, 250], "rot": [-10, 22, 0], "fov": 90 },
-    { "name": "GGJ_Overview", "loc": [500, 1200, 1600], "rot": [-34, -115, 0], "fov": 75 }
+    { "name": "Arena_OTS_OverShoulder", "loc": [-890, 48, 162], "rot": [-6, 0, 0], "fov": 76 },
+    { "name": "Arena_SideProfile", "loc": [-495, 450, 165], "rot": [-9, -90, 0], "fov": 65 },
+    { "name": "Arena_Overview", "loc": [-1150, -980, 760], "rot": [-26, 42, 0], "fov": 75 }
   ]
 }
