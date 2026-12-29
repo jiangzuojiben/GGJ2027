@@ -47,6 +47,41 @@ namespace
 		Binding.SourceVariable = Variable(Name);
 		return Binding;
 	}
+
+	struct FCachedAnimVars
+	{
+		FUAFInputVariableReference CombatRoot = Variable("CombatRoot");
+		FUAFInputVariableReference Trajectory = Variable("Trajectory");
+		FUAFInputVariableReference Travel = Variable("Travel");
+		FUAFInputVariableReference WarpAlpha = Variable("WarpAlpha");
+	};
+
+	const FCachedAnimVars& CachedAnimVars()
+	{
+		static const FCachedAnimVars Vars;
+		return Vars;
+	}
+
+	struct FCachedTrajectoryProps
+	{
+		const FProperty* DeltaTime = nullptr;
+		const FProperty* InOutTrajectory = nullptr;
+
+		explicit FCachedTrajectoryProps(const UScriptStruct* Struct)
+		{
+			if (Struct)
+			{
+				DeltaTime = Struct->FindPropertyByName("DeltaTime");
+				InOutTrajectory = Struct->FindPropertyByName("InOutTrajectory");
+			}
+		}
+	};
+
+	const FCachedTrajectoryProps& CachedTrajectoryProps(const UScriptStruct* Struct)
+	{
+		static const FCachedTrajectoryProps Props(Struct);
+		return Props;
+	}
 }
 
 void AActionRPGPawn::StartAnimation()
@@ -146,16 +181,19 @@ void AActionRPGPawn::StartAnimation()
 void AActionRPGPawn::UpdateAnimation(float Dt)
 {
 	if (!AnimationSystem || Dt <= 0) return;
-	Field<float>(TrajectoryUnit, "DeltaTime") = Dt;
+	const auto& TrajProps = CachedTrajectoryProps(TrajectoryUnit.GetScriptStruct());
+	check(TrajProps.DeltaTime && TrajProps.InOutTrajectory);
+	*TrajProps.DeltaTime->ContainerPtrToValuePtr<float>(TrajectoryUnit.GetMutableMemory()) = Dt;
 	TrajectoryUnit.GetMutable<FRigVMStruct>().Execute();
-	const auto& Trajectory = Field<FTransformTrajectory>(TrajectoryUnit, "InOutTrajectory");
+	const auto& Trajectory = *TrajProps.InOutTrajectory->ContainerPtrToValuePtr<FTransformTrajectory>(TrajectoryUnit.GetMutableMemory());
 	if (Trajectory.Samples.IsEmpty()) return;
 	PredictedTravel = Trajectory.Samples.Last().Position - Hero->GetComponentLocation();
 	const FVector Motion = Combat->LocksMovement() ? Combat->Facing : Mover->GetVelocity().GetSafeNormal2D();
-	ensure(AnimationSystem->SetVariable(Variable("CombatRoot"), Combat->WarpTarget(Dt)));
-	ensure(AnimationSystem->SetVariable(Variable("Trajectory"), Trajectory));
-	ensure(AnimationSystem->SetVariable(Variable("Travel"), Motion.ToOrientationQuat()));
-	ensure(AnimationSystem->SetVariable(Variable("WarpAlpha"), Motion.IsNearlyZero() || Evade != EActionEvade::None ? 0.f : .85f));
+	const auto& Vars = CachedAnimVars();
+	ensure(AnimationSystem->SetVariable(Vars.CombatRoot, Combat->WarpTarget(Dt)));
+	ensure(AnimationSystem->SetVariable(Vars.Trajectory, Trajectory));
+	ensure(AnimationSystem->SetVariable(Vars.Travel, Motion.ToOrientationQuat()));
+	ensure(AnimationSystem->SetVariable(Vars.WarpAlpha, Motion.IsNearlyZero() || Evade != EActionEvade::None ? 0.f : .85f));
 
 	const bool bAiming = bAimHeld || CameraState == EActionCameraState::AimAxe;
 	AimPitch = FMath::FInterpTo(AimPitch, bAiming ? FMath::Clamp(float(GetControlRotation().GetNormalized().Pitch), -30.f, 30.f) : 0.f, Dt, 15.f);
@@ -197,10 +235,57 @@ bool UActionGroundRig::Execute_Internal(const FName& InEventName)
 	URigHierarchy* H = GetHierarchy();
 	if (!Pawn || !H) return true;
 	const auto& Pose = Pawn->RigFrame;
-	auto Bone = [H](FName Name) { return H->GetIndex(FRigElementKey(Name, ERigElementType::Bone)); };
-	auto Solve = [&](FName A, FName B, FName C, FVector Pole, FVector Target)
+
+	// Cache bone indices and static initial transforms once per hierarchy topology.
+	const uint32 Hash = H->GetTopologyHash();
+	if (CachedBones.Hierarchy != H || CachedBones.TopologyHash != Hash)
 	{
-		const int32 I = Bone(A), J = Bone(B), K = Bone(C);
+		auto Lookup = [H](FName Name) { return H->GetIndex(FRigElementKey(Name, ERigElementType::Bone)); };
+		CachedBones = FCachedRigBones();
+		CachedBones.Hierarchy = H;
+		CachedBones.TopologyHash = Hash;
+		CachedBones.Pelvis = Lookup("pelvis");
+		CachedBones.Spine = Lookup("spine_03");
+		static const FName ThighNames[2] = {"thigh_l", "thigh_r"};
+		static const FName CalfNames[2] = {"calf_l", "calf_r"};
+		static const FName FootNames[2] = {"foot_l", "foot_r"};
+		static const FName UpperArmNames[2] = {"upperarm_l", "upperarm_r"};
+		static const FName LowerArmNames[2] = {"lowerarm_l", "lowerarm_r"};
+		static const FName HandNames[2] = {"hand_l", "hand_r"};
+		const FQuat FingerCurl(FVector::UpVector, -1.05);
+		for (int32 Side = 0; Side < 2; ++Side)
+		{
+			CachedBones.Thigh[Side] = Lookup(ThighNames[Side]);
+			CachedBones.Calf[Side] = Lookup(CalfNames[Side]);
+			CachedBones.Foot[Side] = Lookup(FootNames[Side]);
+			if (CachedBones.Foot[Side] >= 0)
+			{
+				CachedBones.FootSoleZ[Side] = H->GetInitialGlobalTransform(CachedBones.Foot[Side]).GetTranslation().Z;
+			}
+			CachedBones.UpperArm[Side] = Lookup(UpperArmNames[Side]);
+			CachedBones.LowerArm[Side] = Lookup(LowerArmNames[Side]);
+			CachedBones.Hand[Side] = Lookup(HandNames[Side]);
+			int32 FingerIdx = 0;
+			for (const TCHAR* Finger : {TEXT("index"), TEXT("middle"), TEXT("ring"), TEXT("pinky")})
+			{
+				for (int32 Joint = 1; Joint <= 3; ++Joint)
+				{
+					const int32 Digit = Lookup(*FString::Printf(TEXT("%s_0%d_%s"), Finger, Joint, Side ? TEXT("r") : TEXT("l")));
+					CachedBones.FingerDigits[Side][FingerIdx] = Digit;
+					if (Digit >= 0)
+					{
+						FTransform Local = H->GetInitialLocalTransform(Digit);
+						Local.SetRotation(Local.GetRotation() * FingerCurl);
+						CachedBones.FingerClosedLocal[Side][FingerIdx] = Local;
+					}
+					++FingerIdx;
+				}
+			}
+		}
+	}
+
+	auto SolveIdx = [H](int32 I, int32 J, int32 K, const FVector& Pole, const FVector& Target)
+	{
 		if (I < 0 || J < 0 || K < 0) return;
 		auto Root = H->GetGlobalTransform(I), Joint = H->GetGlobalTransform(J), End = H->GetGlobalTransform(K);
 		AnimationCore::SolveTwoBoneIK(Root, Joint, End, Pole, Target, false, 1., 1.);
@@ -208,7 +293,7 @@ bool UActionGroundRig::Execute_Internal(const FName& InEventName)
 		H->SetGlobalTransform(J, Joint);
 		H->SetGlobalTransform(K, End);
 	};
-	const int32 Pelvis = Bone("pelvis"), Spine = Bone("spine_03");
+	const int32 Pelvis = CachedBones.Pelvis, Spine = CachedBones.Spine;
 	if (Pelvis < 0 || Spine < 0) return true;
 	auto Hips = H->GetGlobalTransform(Pelvis);
 	const double Lower = FMath::Min3(Pose.FootOffset.X, Pose.FootOffset.Y, 0.) - 38 * Pose.Tuck;
@@ -216,13 +301,13 @@ bool UActionGroundRig::Execute_Internal(const FName& InEventName)
 	H->SetGlobalTransform(Pelvis, Hips);
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
-		const int32 Foot = Bone(Side ? "foot_r" : "foot_l");
+		const int32 Foot = CachedBones.Foot[Side];
 		if (Foot < 0) continue;
 		FVector Target = H->GetGlobalTransform(Foot).GetTranslation();
 		const double Height = Target.Z - Lower;
 		// Retain the contact point in world space. Release on lift or before the leg overextends.
 		FFootPlant& Plant = Feet[Side];
-		const double Sole = H->GetInitialGlobalTransform(Foot).GetTranslation().Z;
+		const double Sole = CachedBones.FootSoleZ[Side];
 		const FVector Actual = Pose.MeshToWorld.TransformPosition(Target);
 		const bool bLow = Height < Sole + 2.5 && Pose.Tuck < .01;
 		if (bLow && Plant.Weight <= 0)
@@ -249,7 +334,7 @@ bool UActionGroundRig::Execute_Internal(const FName& InEventName)
 		const double Lift = bLow && Pose.bTraining ? 10 * FMath::Sin(PI * Plant.Weight) : 0.;
 		Target.Z = FMath::Max(Sole, Height) + Lift + Pose.FootOffset[Side] + Pose.Tuck * 23;
 		Target.Y += Pose.Tuck * 30;
-		Solve(Side ? "thigh_r" : "thigh_l", Side ? "calf_r" : "calf_l", Side ? "foot_r" : "foot_l",
+		SolveIdx(CachedBones.Thigh[Side], CachedBones.Calf[Side], Foot,
 			FVector(Side ? -20 : 20, 110, 55), Target);
 	}
 	const FQuat Tilt(FVector::ForwardVector, FMath::DegreesToRadians(Pose.Pitch - Pose.Tuck * 45));
@@ -261,27 +346,28 @@ bool UActionGroundRig::Execute_Internal(const FName& InEventName)
 	Chest.AddToTranslation(FVector(0,-2,-3) * Recoil);
 	H->SetGlobalTransform(Spine, Chest);
 	const FVector Center = Chest.GetLocation();
-	Solve("upperarm_l","lowerarm_l","hand_l", Center + FVector(65,-15,-55), Center + Tilt.RotateVector(Pose.LeftHand));
-	Solve("upperarm_r","lowerarm_r","hand_r", Center + FVector(-65,-15,-55), Center + Shoulder.RotateVector(Tilt.RotateVector(Pose.RightHand)));
+	SolveIdx(CachedBones.UpperArm[0], CachedBones.LowerArm[0], CachedBones.Hand[0], Center + FVector(65,-15,-55), Center + Tilt.RotateVector(Pose.LeftHand));
+	SolveIdx(CachedBones.UpperArm[1], CachedBones.LowerArm[1], CachedBones.Hand[1], Center + FVector(-65,-15,-55), Center + Shoulder.RotateVector(Tilt.RotateVector(Pose.RightHand)));
 	if (Pose.bTraining)
 	{
 		// The test clips contain no hand keys. Orient each wrist down its own forearm and close the grip.
 		for (int32 Side = 0; Side < 2; ++Side)
 		{
-			const int32 Wrist = Bone(Side ? "hand_r" : "hand_l");
-			auto Hand = H->GetGlobalTransform(Wrist);
-			const FVector Arm = Hand.GetLocation() - H->GetGlobalTransform(Bone(Side ? "lowerarm_r" : "lowerarm_l")).GetLocation();
-			Hand.SetRotation(FRotationMatrix::MakeFromXZ(Side ? -Arm : Arm, FVector::UpVector).ToQuat());
-			H->SetGlobalTransform(Wrist, Hand);
-			for (const TCHAR* Finger : {TEXT("index"), TEXT("middle"), TEXT("ring"), TEXT("pinky")})
+			const int32 Wrist = CachedBones.Hand[Side];
+			const int32 Forearm = CachedBones.LowerArm[Side];
+			if (Wrist >= 0 && Forearm >= 0)
 			{
-				for (int32 Joint = 1; Joint <= 3; ++Joint)
+				auto Hand = H->GetGlobalTransform(Wrist);
+				const FVector Arm = Hand.GetLocation() - H->GetGlobalTransform(Forearm).GetLocation();
+				Hand.SetRotation(FRotationMatrix::MakeFromXZ(Side ? -Arm : Arm, FVector::UpVector).ToQuat());
+				H->SetGlobalTransform(Wrist, Hand);
+			}
+			for (int32 Idx = 0; Idx < 12; ++Idx)
+			{
+				const int32 Digit = CachedBones.FingerDigits[Side][Idx];
+				if (Digit >= 0)
 				{
-					const int32 Digit = Bone(*FString::Printf(TEXT("%s_0%d_%s"), Finger, Joint, Side ? TEXT("r") : TEXT("l")));
-					if (Digit < 0) continue;
-					auto Local = H->GetInitialLocalTransform(Digit);
-					Local.SetRotation(Local.GetRotation() * FQuat(FVector::UpVector, -1.05));
-					H->SetLocalTransform(Digit, Local);
+					H->SetLocalTransform(Digit, CachedBones.FingerClosedLocal[Side][Idx]);
 				}
 			}
 		}

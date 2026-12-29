@@ -27,7 +27,6 @@
 		{ "Name": "UAFControlRig", "Enabled": true },
 		{ "Name": "UAFDefaultNotifies", "Enabled": true },
 		{ "Name": "UAFLayering", "Enabled": true },
-		{ "Name": "UAFMass", "Enabled": true },
 		{ "Name": "UAFMirroring", "Enabled": true },
 		{ "Name": "UAFPoseSearch", "Enabled": true },
 		{ "Name": "UAFSharedAssets", "Enabled": true },

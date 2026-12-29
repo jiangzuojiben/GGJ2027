@@ -253,6 +253,7 @@ void UActionCombat::BeginMove(UActionMeleeAbility* Ability)
 		}
 	}
 	Pawn->PulseAttackFOV(Data.Shake * 3, .4f);
+	Pawn->Mover->CancelFeaturesWithTag(Mover_AnimRootMotion_MeshAttribute);
 	auto Root = MakeShared<FLayeredMove_RootMotionAttribute>();
 	Root->Priority = 100;
 	Pawn->Mover->QueueLayeredMove(FQueueLayeredMoveParams(Root));
@@ -298,7 +299,8 @@ FTransform UActionCombat::WarpTarget(float Dt) const
 
 void UActionCombat::Advance(float Dt)
 {
-	Remainder += Dt * 60.;
+	// Cap catch-up window to prevent a fixed-step spiral after any editor/OS frame hitch.
+	Remainder += FMath::Min(Dt, 0.1f) * 60.;
 	while (Remainder >= 1.)
 	{
 		Remainder -= 1.;

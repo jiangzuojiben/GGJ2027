@@ -44,7 +44,6 @@ public class GGJ2027 : ModuleRules
 			"UAFControlRig",
 			"UAFDefaultNotifies",
 			"UAFLayering",
-			"UAFMass",
 			"UAFMirroring",
 			"UAFPoseSearch",
 			"UAFStateTree",

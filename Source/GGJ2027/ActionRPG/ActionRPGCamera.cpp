@@ -4,6 +4,7 @@
 #include "ActionRPG/ActionHitShake.h"
 #include "AbilitySystemComponent.h"
 #include "DefaultMovementSet/LayeredMoves/BasicLayeredMoves.h"
+#include "DefaultMovementSet/LayeredMoves/RootMotionAttributeLayeredMove.h"
 #include "MoverComponent.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -70,12 +71,13 @@ void AActionRPGPawn::ToggleSoftLock()
 void AActionRPGPawn::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
-	Combat->Advance(GetWorld()->GetDeltaSeconds());
+	const float WorldDt = GetWorld()->GetDeltaSeconds();
+	Combat->Advance(WorldDt);
 	UpdateStance();
 	if (!Combat->StopFrames) UpdateAnimation(DeltaSeconds);
 	if (IsLocallyControlled() && IsPlayerControlled())
 	{
-		UpdateCameraControl(DeltaSeconds);
+		UpdateCameraControl(WorldDt);
 	}
 }
 
@@ -154,16 +156,22 @@ void AActionRPGPawn::NotifyCameraHit(AActor* Victim, float ShakeScale, float Hit
 		{
 			if (!IsValid(Actor) || Actor->GetWorld() != GetWorld()) continue;
 
+			const bool bAlreadyFrozen = FrozenActors.Contains(Actor);
 			// Mover advances on its own simulation clock, independent of actor dilation.
+			// Cancel active root-motion override first and avoid stacking duplicate OverrideAll moves.
 			if (auto* Movement = Actor->FindComponentByClass<UMoverComponent>())
 			{
-				auto Stop = MakeShared<FLayeredMove_LinearVelocity>();
-				Stop->MixMode = EMoveMixMode::OverrideAll;
-				Stop->Priority = MAX_uint8;
-				Stop->DurationMs = Duration * 1000.f;
-				Movement->QueueLayeredMove(FQueueLayeredMoveParams(Stop));
+				Movement->CancelFeaturesWithTag(Mover_AnimRootMotion_MeshAttribute);
+				if (!bAlreadyFrozen)
+				{
+					auto Stop = MakeShared<FLayeredMove_LinearVelocity>();
+					Stop->MixMode = EMoveMixMode::OverrideAll;
+					Stop->Priority = MAX_uint8;
+					Stop->DurationMs = Duration * 1000.f;
+					Movement->QueueLayeredMove(FQueueLayeredMoveParams(Stop));
+				}
 			}
-			if (!FrozenActors.Contains(Actor))
+			if (!bAlreadyFrozen)
 			{
 				FrozenActors.Add(Actor, Actor->CustomTimeDilation);
 				Actor->CustomTimeDilation = 0.f;

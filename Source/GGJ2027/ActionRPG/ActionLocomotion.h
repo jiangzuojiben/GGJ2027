@@ -83,4 +83,33 @@ private:
 		bool bContact = false;
 	};
 	FFootPlant Feet[2];
+
+	struct FCachedRigBones
+	{
+		const URigHierarchy* Hierarchy = nullptr;
+		uint32 TopologyHash = 0;
+		int32 Pelvis = INDEX_NONE;
+		int32 Spine = INDEX_NONE;
+		int32 Thigh[2] = {INDEX_NONE, INDEX_NONE};
+		int32 Calf[2] = {INDEX_NONE, INDEX_NONE};
+		int32 Foot[2] = {INDEX_NONE, INDEX_NONE};
+		double FootSoleZ[2] = {0., 0.};
+		int32 UpperArm[2] = {INDEX_NONE, INDEX_NONE};
+		int32 LowerArm[2] = {INDEX_NONE, INDEX_NONE};
+		int32 Hand[2] = {INDEX_NONE, INDEX_NONE};
+		int32 FingerDigits[2][12];
+		FTransform FingerClosedLocal[2][12];
+
+		FCachedRigBones()
+		{
+			for (int32 Side = 0; Side < 2; ++Side)
+			{
+				for (int32 Idx = 0; Idx < 12; ++Idx)
+				{
+					FingerDigits[Side][Idx] = INDEX_NONE;
+				}
+			}
+		}
+	};
+	FCachedRigBones CachedBones;
 };
